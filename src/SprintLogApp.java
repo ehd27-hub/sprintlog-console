@@ -10,29 +10,48 @@ public class SprintLogApp {
         System.out.println("=== SprintLog ===");
         System.out.println("오늘 공부한 내용: ");
         String title = sc.nextLine();
-        System.out.print("기록 종류 (1. 강의, 2. 실습, 3. 독서)");
-        int typrCode = sc.nextInt();
+        System.out.print("기록 종류 (1. 강의, 2. 실습, 3. 독서): ");
+        int typeCode = Integer.parseInt(sc.nextLine());
         System.out.print("학습 시간(분): ");
-        int minutes = sc.nextInt();
+        int minutes =Integer.parseInt(sc.nextLine());
+        sc.nextLine();
+        System.out.print("집중도(A,B,C): ");
+        char focusGrade = sc.nextLine().charAt(0);
+        System.out.print("공개할까요?(true,false): ");
+        boolean isPublic = sc.nextBoolean();
 
-        // 오늘의 학습 기록 하나
+
+         // 오늘의 학습 기록 하나
         //String title = "Java 변수와 자료형";
-        int typeCode = 1; // 1 강의, 2 실습, 3 독서
-        //int minutes = 90;
-        char focusGrade = 'B';
-        boolean isPublic = true;
+       // int typeCode = 1; // 1 강의, 2 실습, 3 독서
+       // int minutes = 90;
+       // char focusGrade = 'B';
+       // boolean isPublic = true;
 
         // 계산
         int hours = minutes / 60;                              // ① 산술
         int restMinutes = minutes % 60;                        // ① 산술
         int remainingMinutes = dailyGoalMinutes - minutes;     // ① 산술
-        double achievmentRate = (double)minutes/dailyGoalMinutes * 100;      // 달성률
+        double achievementRate = (double)minutes/dailyGoalMinutes * 100;      // 달성률
         boolean goalAchieved = minutes >= dailyGoalMinutes;    // ② 비교
         boolean deepFocusDay = goalAchieved && focusGrade == 'A';  // ③ 논리
         boolean needsReview = !goalAchieved || focusGrade == 'C';  // ③ 논리
 
         // 출력
-        System.out.println("=== SprintLog ===");
+        //System.out.println("=== SprintLog ===");
+
+        System.out.println();
+        System.out.println("[오늘의 기록]");
+        System.out.println("내용: " + title);
+        System.out.println("종류 코드: " + typeCode);
+        System.out.println("학습 시간: " + hours + "시간 " + restMinutes + "분");
+        System.out.println("집중도: " + focusGrade);
+        System.out.println("공개: " + isPublic);
+        System.out.printf("목표 달성률: %.1f%%%n", achievementRate);
+        System.out.println("목표 달성: " + goalAchieved);
+        System.out.println("목표까지 남은 시간: " + remainingMinutes + "분");
+        System.out.println("몰입한 날: " + deepFocusDay);
+        System.out.println("복습 필요: " + needsReview);
 
 
 
