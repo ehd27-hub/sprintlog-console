@@ -111,6 +111,12 @@ public class SprintLogApp {
 //        System.out.println("몰입한 날: " + deepFocusDay);
 //        System.out.println("복습 필요: " + needsReview);
 
+        // 1~10까지 합산
+        int total = 0;
+        for (int i = 1; i < 10; i++) {
+            total += i;
+        }
+
 
     }
 
