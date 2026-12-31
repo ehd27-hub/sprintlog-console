@@ -8,14 +8,37 @@ public class SprintLogApp {
         int totalMinutes = 0;       // 오늘 기록한 학습 시간 합계
         int recordCount = 0;
 
+        // 기록 하나 = 다섯 배열의 같은 번호 칸
+        int maxRecords = 10;
+        String[] titles = new String[maxRecords];
+        int[] typeCodes = new int[maxRecords];
+        int[] studyMinutes = new int[maxRecords];
+        char[] focusGrades = new char[maxRecords];
+        boolean[] publicFlags = new boolean[maxRecords];
+        String[] dayNames = {"월", "화", "수", "목", "금", "토", "일"};
+        int[][] weeklyMinutes = {
+                {60, 90, 0, 45, 120, 30, 0},
+                {0, 0, 0, 0, 0, 0, 0}
+        };
 
         Scanner sc = new Scanner(System.in);
 
+        System.out.println("=== SprintLog ===");
+
+        int today;
+
+        do {
+            System.out.print("오늘 요일(1 월 ~ 7 일): ");
+            today = Integer.parseInt(sc.nextLine());
+        } while (today < 1 || today > 7);
 
         while (true) {
+
             System.out.println();
             System.out.println("1. 학습 기록 추가");
             System.out.println("2. 오늘 요약 보기");
+            System.out.println("3. 기록 목록 보기");
+            System.out.println("4. 주간 학습표 보기");0
             System.out.println("0. 종료");
             System.out.print("메뉴를 고르세요: ");
             int menu = Integer.parseInt(sc.nextLine());
@@ -30,7 +53,11 @@ public class SprintLogApp {
 
             switch (menu) {
                 case 1 -> {
-                    System.out.println("=== SprintLog ===");
+                    if (recordCount == titles.length) {
+                        System.out.println("기록은 " + titles.length + "개까지만 담을 수 있습니다.");
+                        continue;
+                    }
+
                     System.out.println("오늘 공부한 내용: ");
                     String title = sc.nextLine();
                     System.out.print("기록 종류 (1. 강의, 2. 실습, 3. 독서): ");
@@ -80,6 +107,12 @@ public class SprintLogApp {
                     } else {
                         studyLevel = "맛보기 학습";
                     }
+
+                    titles[recordCount] = title;
+                    typeCodes[recordCount] = typeCode;
+                    studyMinutes[recordCount] = minutes;
+                    focusGrades[recordCount] = focusGrade;
+                    publicFlags[recordCount] = isPublic;
 
 
                     totalMinutes += minutes;
@@ -149,11 +182,49 @@ public class SprintLogApp {
                     }
 
                 }
+                case 3 -> {
+                    if (recordCount == 0) {
+                        System.out.println("아직 오늘 기록이 없습니다.");
+                        continue;
+                    }
+
+                    System.out.println();
+                    System.out.println("[기록 목록]");
+                    for (int i = 0; i < recordCount; i++) {
+                        System.out.print((i + 1) + ". " + titles[i] + " - " + studyMinutes[i] + "분 (집중도 " + focusGrades[i] + ")");
+                        if (publicFlags[i]) {
+                            System.out.print(" 공개");
+                        }
+                        System.out.println();
+                    }
+                }
+                case 4 -> {
+                    weeklyMinutes[1][today - 1] = totalMinutes;
+                    System.out.println();
+                    System.out.println("[주간 학습표(분)]");
+                    for (String dayName : dayNames) {
+                        System.out.print("\t" + dayName);
+                    }
+                    System.out.println("\t함계");
+                    for (int week = 0; week < weeklyMinutes.length; week++) {
+                        if (week == 0) {
+                            System.out.println("지난주");
+                        } else {
+                            System.out.println("이번주 ");
+                        }
+                        int weekTotal = 0;
+                        for (int dayMinutes : weeklyMinutes[week]) {    //배열 안에 배열
+                            System.out.print("\t" + dayMinutes);
+                            weekTotal += dayMinutes;
+                        }
+                        System.out.println("\t"+weekTotal);
+                    }
+                }
                 default -> System.out.println("없는 메뉴입니다. 다시 골라 주세요.");
             }
 
 
-            try {       //딜레이?
+            try {       //딜레이? cpu와 메모리 점유율을 위한 안정 장치 + 인텔리제이가 제시하는 오류코드
                 Thread.sleep(10);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
@@ -172,7 +243,6 @@ public class SprintLogApp {
 //            // total  = total + i;
 //            total += i;
 //        }
-
 
 
     }
