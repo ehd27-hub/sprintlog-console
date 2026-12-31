@@ -5,6 +5,9 @@ import java.util.Scanner;
 public class SprintLogApp {
     public static void main(String[] args) {
         int dailyGoalMinutes = 120; // 하루 목표 학습 시간(분)
+
+        Scanner sc = new Scanner(System.in); //입력창 생성
+
         int totalMinutes = 0;       // 오늘 기록한 학습 시간 합계
         int recordCount = 0;
 
@@ -21,8 +24,6 @@ public class SprintLogApp {
                 {0, 0, 0, 0, 0, 0, 0}
         };
 
-        Scanner sc = new Scanner(System.in);
-
         System.out.println("=== SprintLog ===");
 
         int today;
@@ -34,13 +35,7 @@ public class SprintLogApp {
 
         while (true) {
 
-            System.out.println();
-            System.out.println("1. 학습 기록 추가");
-            System.out.println("2. 오늘 요약 보기");
-            System.out.println("3. 기록 목록 보기");
-            System.out.println("4. 주간 학습표 보기");0
-            System.out.println("0. 종료");
-            System.out.print("메뉴를 고르세요: ");
+            printMenu();
             int menu = Integer.parseInt(sc.nextLine());
 
             //메뉴 보여주기
@@ -90,23 +85,13 @@ public class SprintLogApp {
                     boolean deepFocusDay = goalAchieved && focusGrade == 'A';  // ③ 논리
                     boolean needsReview = !goalAchieved || focusGrade == 'C';  // ③ 논리
 
-                    String typeName = switch (typeCode) {
-                        case 1 -> "강의";
-                        case 2 -> "실습";
-                        case 3 -> "독서";
-                        default -> "기타";
-                    };
+//                    String typeName = switch (typeCode) {
+//                        case 1 -> "강의";
+//                        case 2 -> "실습";
+//                        case 3 -> "독서";
+//                        default -> "기타";
+//                    };
 
-                    String studyLevel;
-                    if (minutes >= 120) {        // 단계별 조건문
-                        studyLevel = "집중 학습";
-                    } else if (minutes >= 60) {
-                        studyLevel = "충분한 학습";
-                    } else if (minutes >= 30) {
-                        studyLevel = "짧은 학습";
-                    } else {
-                        studyLevel = "맛보기 학습";
-                    }
 
                     titles[recordCount] = title;
                     typeCodes[recordCount] = typeCode;
@@ -123,8 +108,8 @@ public class SprintLogApp {
                     System.out.println();
                     System.out.println("[기록 완료]");
                     System.out.println("내용: " + title);
-                    System.out.println("종류: " + typeName);
-                    System.out.printf("학습 시간: %d시간 %d분 (%s)\n", hours, restMinute1s, studyLevel);
+                    System.out.println("종류: " + getTypeName(typeCode));
+                    System.out.printf("학습 시간: %s (%s)\n", formatMinutes(minutes), getStudyLevel(minutes));
                     System.out.println("집중도: " + focusGrade);
 
                     if (isPublic) {
@@ -149,38 +134,7 @@ public class SprintLogApp {
 
                 }
                 case 2 -> {
-                    if (recordCount == 0) {
-                        System.out.println("오늘 기록이 없습니다");
-                    } else {
-                        double achievementRate = (double) totalMinutes / dailyGoalMinutes * 100;
-
-                        int filled = totalMinutes * 10 / dailyGoalMinutes; // 10칸 중 채울 칸 수
-                        if (filled > 10) {
-                            filled = 10;
-                        }
-
-                        System.out.println();
-                        System.out.println("[오늘 요약]");
-                        System.out.println("기록 수: " + recordCount + "개");
-                        System.out.printf("총 학습 시간: %d시간 %d분\n", totalMinutes / 60, totalMinutes % 60);
-
-                        System.out.printf("목표 달성률: %.1f%%%n", achievementRate);
-                        for (int i = 0; i < 10; i++) {
-                            if (i < filled) {
-                                System.out.print("■");
-                            } else {
-                                System.out.print("□");
-                            }
-                        }
-
-
-                        if (totalMinutes >= dailyGoalMinutes) {
-                            System.out.println("목표 달성! 오늘 목표를 채웠어요.");
-                        } else {
-                            System.out.println("목표까지 남은 시간: " + (dailyGoalMinutes - totalMinutes) + "분");
-                        }
-                    }
-
+                    printSummary(studyMinutes, recordCount,dailyGoalMinutes);
                 }
                 case 3 -> {
                     if (recordCount == 0) {
@@ -191,7 +145,8 @@ public class SprintLogApp {
                     System.out.println();
                     System.out.println("[기록 목록]");
                     for (int i = 0; i < recordCount; i++) {
-                        System.out.print((i + 1) + ". " + titles[i] + " - " + studyMinutes[i] + "분 (집중도 " + focusGrades[i] + ")");
+                        System.out.printf("%d. [%s] %s - %d분 (집중도: %C)", i + 1, getTypeName(typeCodes[i]), titles[i], studyMinutes[i], focusGrades[i]);
+
                         if (publicFlags[i]) {
                             System.out.print(" 공개");
                         }
@@ -217,7 +172,7 @@ public class SprintLogApp {
                             System.out.print("\t" + dayMinutes);
                             weekTotal += dayMinutes;
                         }
-                        System.out.println("\t"+weekTotal);
+                        System.out.println("\t" + weekTotal);
                     }
                 }
                 default -> System.out.println("없는 메뉴입니다. 다시 골라 주세요.");
@@ -230,21 +185,88 @@ public class SprintLogApp {
                 throw new RuntimeException(e);
             }
         }
+    }
+
+    // 메서드가 main에 활용된 위치를 볼려면 마우스 커서를 갖다 된 다음 Ctrl+B 를 하면 된다
+    // 반대로 main에서 함수를 누르면 메서드로 이동 된다
+    public static void printMenu() {
+        System.out.println();
+        System.out.println("1. 학습 기록 추가");
+        System.out.println("2. 오늘 요약 보기");
+        System.out.println("3. 기록 목록 보기");
+        System.out.println("4. 주간 학습표 보기");
+        System.out.println("0. 종료");
+        System.out.print("메뉴를 고르세요: ");
+    }
+
+    static String getTypeName(int typeCode) {
+        return switch (typeCode) {
+            case 1 -> "강의";
+            case 2 -> "실습";
+            case 3 -> "독서";
+            default -> "기타";
+        };
+    }
+
+    static String getStudyLevel(int minutes) {
+        String studyLevel;
+        if (minutes >= 120) {        // 단계별 조건문
+            studyLevel = "집중 학습";
+        } else if (minutes >= 60) {
+            studyLevel = "충분한 학습";
+        } else if (minutes >= 30) {
+            studyLevel = "짧은 학습";
+        } else {
+            studyLevel = "맛보기 학습";
+        }
+        return studyLevel;
+    }
+
+    static String formatMinutes(int minutes) {
+        return minutes / 60 + "시간 " + minutes % 60 + "분";
+    }
+
+    static int sum(int[] values, int count) {
+        int total = 0;
+        for (int i = 0; i < count; i++) {
+            total += values[i];
+        }
+        return total;
+    }
+
+    static void printSummary(int[] studyMinutes, int recordCount, int dailyGoalMinutes){
+
+        if (recordCount == 0) {
+            System.out.println("오늘 기록이 없습니다");
+        } else {
+            double achievementRate = (double) dailyGoalMinutes / dailyGoalMinutes * 100;
+
+            int filled = dailyGoalMinutes * 10 / dailyGoalMinutes; // 10칸 중 채울 칸 수
+            if (filled > 10) {
+                filled = 10;
+            }
+
+            System.out.println();
+            System.out.println("[오늘 요약]");
+            System.out.println("기록 수: " + recordCount + "개");
+            System.out.printf("총 학습 시간: %s\n", formatMinutes(dailyGoalMinutes));
+
+            System.out.printf("목표 달성률: %.1f%%%n", achievementRate);
+            for (int i = 0; i < 10; i++) {
+                if (i < filled) {
+                    System.out.print("■");
+                } else {
+                    System.out.print("□");
+                }
+            }
 
 
-//        System.out.println("목표 달성: " + goalAchieved);
-//        System.out.println("목표까지 남은 시간: " + remainingMinutes + "분");
-//        System.out.println("몰입한 날: " + deepFocusDay);
-//        System.out.println("복습 필요: " + needsReview);
-
-//        // 1~10까지 합산
-//        int total = 0;
-//        for (int i = 1; i < 10; i++) {
-//            // total  = total + i;
-//            total += i;
-//        }
-
-
+            if (dailyGoalMinutes >= dailyGoalMinutes) {
+                System.out.println("목표 달성! 오늘 목표를 채웠어요.");
+            } else {
+                System.out.println("목표까지 남은 시간: " + (dailyGoalMinutes - dailyGoalMinutes) + "분");
+            }
+        }
     }
 
 }
