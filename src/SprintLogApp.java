@@ -121,12 +121,26 @@ public class SprintLogApp {
                     } else {
                         double achievementRate = (double) totalMinutes / dailyGoalMinutes * 100;
 
+                        int filled = totalMinutes * 10 / dailyGoalMinutes; // 10칸 중 채울 칸 수
+                        if (filled > 10) {
+                            filled = 10;
+                        }
+
                         System.out.println();
                         System.out.println("[오늘 요약]");
                         System.out.println("기록 수: " + recordCount + "개");
                         System.out.printf("총 학습 시간: %d시간 %d분\n", totalMinutes / 60, totalMinutes % 60);
 
                         System.out.printf("목표 달성률: %.1f%%%n", achievementRate);
+                        for (int i = 0; i < 10; i++) {
+                            if (i < filled) {
+                                System.out.print("■");
+                            } else {
+                                System.out.print("□");
+                            }
+                        }
+
+
                         if (totalMinutes >= dailyGoalMinutes) {
                             System.out.println("목표 달성! 오늘 목표를 채웠어요.");
                         } else {
