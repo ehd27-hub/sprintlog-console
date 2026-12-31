@@ -15,6 +15,13 @@ public class SprintLogApp {
         System.out.print("학습 시간(분): ");
         int minutes = sc.nextInt();
 
+        // 오늘의 학습 기록 하나
+        //String title = "Java 변수와 자료형";
+        int typeCode = 1; // 1 강의, 2 실습, 3 독서
+        //int minutes = 90;
+        char focusGrade = 'B';
+        boolean isPublic = true;
+
         // 계산
         int hours = minutes / 60;                              // ① 산술
         int restMinutes = minutes % 60;                        // ① 산술
